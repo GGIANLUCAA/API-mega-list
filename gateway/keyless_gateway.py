@@ -26,6 +26,17 @@ def operation(item):
     if op=="github.public":
         if not isinstance(arg,str) or not re.fullmatch(r"[A-Za-z0-9_.-]{1,39}/[A-Za-z0-9_.-]{1,100}",arg) or any(x in (".","..") for x in arg.split("/")): raise ValueError("repository name")
         return "https://api.github.com/repos/"+arg, lambda d: {"repo":d["full_name"],"private":d["private"],"stars":d["stargazers_count"]}
+    if op in ("product.food","prices.open"):
+        if not isinstance(arg,str) or not re.fullmatch(r"[0-9]{8,14}",arg): raise ValueError("barcode required")
+        if op=="product.food":
+            return "https://world.openfoodfacts.org/api/v2/product/"+arg+".json?fields=code,product_name,brands,quantity", lambda d: {"found":d.get("status")==1,"product":d.get("product",{})}
+        return "https://prices.openfoodfacts.org/api/v1/prices?"+urlencode({"product_code":arg,"size":3}), lambda d: {"total":d["total"],"observations":[{"price":x.get("price"),"currency":x.get("currency"),"date":x.get("date"),"unit":x.get("price_per"),"product_code":x.get("product_code")} for x in d["items"][:3]]}
+    if op=="knowledge.wikidata":
+        return "https://www.wikidata.org/w/api.php?"+urlencode({"action":"wbsearchentities","search":query(arg),"language":"en","format":"json","limit":3}), lambda d: {"matches":[{k:x.get(k) for k in ("id","label","description")} for x in d["search"]]}
+    if op=="vehicle.models":
+        if not isinstance(arg,str) or not re.fullmatch(r"[A-Za-z0-9 -]{1,50}",arg): raise ValueError("vehicle make")
+        from urllib.parse import quote
+        return "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/"+quote(arg,safe="")+"?format=json", lambda d: {"count":d["Count"],"models":[x.get("Model_Name") for x in d["Results"][:8]],"scope":"US-market vPIC"}
     raise ValueError("operation not approved")
 
 def validate(doc):
@@ -50,12 +61,14 @@ def execute(doc):
             try:
                 socket.getaddrinfo(host,443)
                 receipt["dns"]="OK"
-                req=Request(url,headers={"User-Agent":"KeylessGateway/1.0","Accept":"application/json"})
+                req=Request(url,headers={"User-Agent":"KeylessGateway/1.1 (https://github.com/GGIANLUCAA/API-mega-list)","Accept":"application/json"})
                 with build_opener(NoRedirect()).open(req,timeout=10) as r:
                     receipt["http"]=r.status
                     raw=r.read(524289)
                 if len(raw)>524288: raise ValueError("response cap")
-                receipt.update(status="DATA_OK",data=extract(json.loads(raw)))
+                data=extract(json.loads(raw))
+                empty=any(data.get(k)==0 for k in ("total","count") if k in data) or data.get("found") is False or ("matches" in data and not data["matches"]) or ("actors" in data and not data["actors"])
+                receipt.update(status="NO_MATCH" if empty else "DATA_OK",data=data)
             except socket.gaierror:
                 receipt.update(dns="FAIL",status="DNS_ERROR")
             except HTTPError as e:
@@ -79,7 +92,9 @@ def self_test():
         try: validate({**good,"operations":ops})
         except ValueError: pass
         else: raise AssertionError("invalid count or duplicate")
-    print("GATEWAY_OFFLINE_TEST_OK: 9 checks")
+    for op,arg in (("product.food","3017620422003"),("prices.open","3017620422003"),("knowledge.wikidata","linoleum"),("vehicle.models","Fiat")):
+        assert operation({"op":op,"arg":arg})[0].startswith("https://")
+    print("GATEWAY_OFFLINE_TEST_OK: 13 checks")
 
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]: self_test()
