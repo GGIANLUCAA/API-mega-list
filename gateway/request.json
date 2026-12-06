@@ -1,0 +1,22 @@
+{
+  "version": 1,
+  "id": "commercial-pvc-001",
+  "operations": [
+    {
+      "op": "supplier.fr",
+      "arg": "revetement sol pvc"
+    },
+    {
+      "op": "catalog.apify",
+      "arg": "price comparison"
+    },
+    {
+      "op": "currency.ecb",
+      "arg": "GBP,PLN"
+    },
+    {
+      "op": "github.public",
+      "arg": "GGIANLUCAA/API-mega-list"
+    }
+  ]
+}
