@@ -1,0 +1,50 @@
+name: Keyless Gateway isolated smoke
+on:
+  push:
+    branches: [research/keyless-gateway-20261207]
+    paths: ['.github/workflows/keyless-gateway-smoke.yml']
+permissions: {}
+jobs:
+  public-readonly:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    if: github.run_attempt == 1
+    steps:
+      - name: Probe public APIs without credentials or paid actors
+        run: |
+          python - <<'PY'
+          import json, socket, time
+          from urllib.request import Request, build_opener, HTTPRedirectHandler
+          from urllib.error import HTTPError, URLError
+          from urllib.parse import urlsplit, urlencode
+          class NoRedirect(HTTPRedirectHandler):
+              def redirect_request(self,*a,**kw): return None
+          cases=[
+              ('currency.ecb','https://api.frankfurter.dev/v1/latest?base=EUR&symbols=GBP,PLN',lambda d: {k:d['rates'][k] for k in ('GBP','PLN')}),
+              ('supplier.fr','https://recherche-entreprises.api.gouv.fr/search?'+urlencode({'q':'revetement sol','per_page':2}),lambda d: {'total':d['total_results'],'returned':len(d['results'])}),
+              ('catalog.apify','https://api.apify.com/v2/store?'+urlencode({'search':'google shopping','limit':2}),lambda d: {'returned':len(d['data']['items']),'names':[i['username']+'/'+i['name'] for i in d['data']['items']]}),
+              ('github.public','https://api.github.com/repos/GGIANLUCAA/API-mega-list',lambda d: {'repo':d['full_name'],'private':d['private']})
+          ]
+          for operation,url,extract in cases:
+              row={'operation':operation,'host':urlsplit(url).hostname,'credential_used':False}
+              start=time.monotonic()
+              try:
+                  socket.getaddrinfo(row['host'],443)
+                  row['dns']='OK'
+                  req=Request(url,headers={'User-Agent':'KeylessGatewaySmoke/1.0','Accept':'application/json'})
+                  with build_opener(NoRedirect()).open(req,timeout=10) as response:
+                      row['http']=response.status
+                      raw=response.read(524289)
+                  if len(raw)>524288: raise ValueError('response cap')
+                  data=extract(json.loads(raw))
+                  row.update(status='DATA_OK',data=data)
+              except socket.gaierror:
+                  row.update(dns='FAIL',status='DNS_ERROR')
+              except HTTPError as exc:
+                  row.update(http=exc.code,status='HTTP_ERROR')
+              except Exception as exc:
+                  row.update(status='UNVERIFIED',error=type(exc).__name__)
+              row['ms']=round((time.monotonic()-start)*1000)
+              print('GATEWAY_RECEIPT '+json.dumps(row,ensure_ascii=True),flush=True)
+              time.sleep(2)
+          PY
