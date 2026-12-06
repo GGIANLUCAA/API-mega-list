@@ -37,6 +37,14 @@ def operation(item):
         if not isinstance(arg,str) or not re.fullmatch(r"[A-Za-z0-9 -]{1,50}",arg): raise ValueError("vehicle make")
         from urllib.parse import quote
         return "https://vpic.nhtsa.dot.gov/api/vehicles/GetModelsForMake/"+quote(arg,safe="")+"?format=json", lambda d: {"count":d["Count"],"models":[x.get("Model_Name") for x in d["Results"][:8]],"scope":"US-market vPIC"}
+    if op=="books.openlibrary":
+        return "https://openlibrary.org/search.json?"+urlencode({"q":query(arg),"fields":"key,title,author_name,first_publish_year","limit":3}), lambda d: {"total":d["numFound"],"matches":[{k:x.get(k) for k in ("key","title","author_name","first_publish_year")} for x in d["docs"]]}
+    if op=="art.artic":
+        return "https://api.artic.edu/api/v1/artworks/search?"+urlencode({"q":query(arg),"query[term][is_public_domain]":"true","limit":3,"fields":"id,title,artist_display,image_id,is_public_domain"}), lambda d: {"total":d["pagination"]["total"],"matches":[{k:x.get(k) for k in ("id","title","artist_display","image_id","is_public_domain")} for x in d["data"] if x.get("is_public_domain") is True],"image_rights_review_required":True}
+    if op=="research.crossref":
+        return "https://api.crossref.org/works?"+urlencode({"query.bibliographic":query(arg),"rows":3,"select":"DOI,title,published"}), lambda d: {"total":d["message"]["total-results"],"matches":d["message"]["items"]}
+    if op=="companies.gleif":
+        return "https://api.gleif.org/api/v1/lei-records?"+urlencode({"filter[entity.legalName]":query(arg),"page[size]":3}), lambda d: {"total":d["meta"]["pagination"]["total"],"matches":[{"lei":x["id"],"name":x["attributes"]["entity"]["legalName"]["name"],"jurisdiction":x["attributes"]["entity"].get("jurisdiction"),"status":x["attributes"]["registration"]["status"]} for x in d["data"]]}
     raise ValueError("operation not approved")
 
 def validate(doc):
@@ -61,7 +69,7 @@ def execute(doc):
             try:
                 socket.getaddrinfo(host,443)
                 receipt["dns"]="OK"
-                req=Request(url,headers={"User-Agent":"KeylessGateway/1.1 (https://github.com/GGIANLUCAA/API-mega-list)","Accept":"application/json"})
+                req=Request(url,headers={"User-Agent":"KeylessGateway/1.2 (https://github.com/GGIANLUCAA/API-mega-list)","Accept":"application/json"})
                 with build_opener(NoRedirect()).open(req,timeout=10) as r:
                     receipt["http"]=r.status
                     raw=r.read(524289)
@@ -94,7 +102,9 @@ def self_test():
         else: raise AssertionError("invalid count or duplicate")
     for op,arg in (("product.food","3017620422003"),("prices.open","3017620422003"),("knowledge.wikidata","linoleum"),("vehicle.models","Fiat")):
         assert operation({"op":op,"arg":arg})[0].startswith("https://")
-    print("GATEWAY_OFFLINE_TEST_OK: 13 checks")
+    for op,arg in (("books.openlibrary","Italian design"),("art.artic","Monet"),("research.crossref","linoleum"),("companies.gleif","Ferrari")):
+        assert operation({"op":op,"arg":arg})[0].startswith("https://")
+    print("GATEWAY_OFFLINE_TEST_OK: 17 checks")
 
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]: self_test()
