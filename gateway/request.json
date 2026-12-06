@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "id": "keyless-expansion-002",
+  "id": "keyless-expansion-003",
   "operations": [
     {
-      "op": "product.food",
-      "arg": "3017620422003"
+      "op": "books.openlibrary",
+      "arg": "Italian design"
     },
     {
-      "op": "prices.open",
-      "arg": "3017620422003"
+      "op": "art.artic",
+      "arg": "Monet"
     },
     {
-      "op": "knowledge.wikidata",
-      "arg": "linoleum"
+      "op": "research.crossref",
+      "arg": "linoleum flooring"
     },
     {
-      "op": "vehicle.models",
-      "arg": "Fiat"
+      "op": "companies.gleif",
+      "arg": "Ferrari"
     }
   ]
 }
