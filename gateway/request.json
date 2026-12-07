@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "id": "keyless-expansion-003",
+  "id": "keyless-expansion-004",
   "operations": [
     {
-      "op": "books.openlibrary",
-      "arg": "Italian design"
-    },
-    {
-      "op": "art.artic",
+      "op": "art.cleveland",
       "arg": "Monet"
     },
     {
-      "op": "research.crossref",
+      "op": "images.commons",
       "arg": "linoleum flooring"
     },
     {
-      "op": "companies.gleif",
-      "arg": "Ferrari"
+      "op": "research.europepmc",
+      "arg": "vinyl flooring"
+    },
+    {
+      "op": "software.npm",
+      "arg": "json schema"
     }
   ]
 }
