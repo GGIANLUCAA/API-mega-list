@@ -7,9 +7,9 @@ This gateway routes public read-only requests via a standard GitHub-hosted runne
 
 ## How to use from a future conversation
 
-1. Fetch gateway/keyless_gateway.py and gateway/request.json on the branch.
-2. Select supported operations based on the user task, checking provider policies.
-3. Update gateway/request.json using its current blob SHA. Use a fresh request ID; at most four distinct operations.
+1. Fetch gateway/registry.json and gateway/keyless_gateway.py on the branch.
+2. Select supported operations based on the user task, checking provider policies, status, limitations and recent HOLD observations.
+3. Create a NEW file gateway/requests/<unique-id>.json (ID must match filename). One new request per commit, at most four distinct operations. Never edit or overwrite an existing request. The legacy shared request.json is not recommended.
 4. Fetch workflow runs for the returned commit SHA with event push. Inspect the job and actual GATEWAY_RECEIPT log lines. Only report verified results, distinguish NO_MATCH from DATA_OK and errors. If not complete, report pending, not success.
 5. Never retry access denial or rate limit automatically. No requests on unrelated branches, no changes to artistic projects.
 
@@ -51,4 +51,10 @@ Verified first 12 routes in runs 47716399088, 47716651173, 47717100792, 47718669
 No paid services or API credits. Standard public GitHub-hosted runner subject to provider usage policies and limits. A successful response does not imply completeness, accuracy, commercial-use clearance, or real-time availability. This is a fixed allowlist gateway, not a general HTTP proxy. Private/authenticated gateway is separate future work.
 
 ## Routing guidance
-Use ordinary web search first where it answers the question adequately; add the gateway when structured public data provides extra value. Choose a specific operation and safe nonconfidential query. No actual general shopping-price engine yet: public Apify metadata only, food prices are historical observations, provider and currency results require separate verification. No authenticated calls. The current request file is shared; avoid concurrent updates until per-request queue isolation is implemented. Keep validation receipts and dates, do not interpret an empty response as provider failure or an old price as current. Next: structured registry, distinct immutable request files, bounded routing and result freshness, then commercial catalog pilot after access review.
+Use ordinary web search first where it answers the question adequately; add the gateway when structured public data provides extra value. Choose a specific operation and safe nonconfidential query. No actual general shopping-price engine yet: public Apify metadata only, food prices are historical observations, provider and currency results require separate verification. No authenticated calls. V6 uses separate immutable request files and results correlated by ID. One new request per push; concurrent GitHub writes can still require conflict handling. Do not retry an uncertain submission until its commit/run status is checked. Keep validation receipts and dates, do not interpret an empty response as provider failure or an old price as current. Next: relevance-aware routing, provider cooldown controls across runs, additional commercial catalog APIs after access review.
+
+## V6 acceptance — 7 December 2026
+- Registry: gateway/registry.json, 20 operations with historical evidence and explicit limitations.
+- Workflow: .github/workflows/keyless-gateway-queue.yml. Separate request file, receipt IDs, UTC timestamps, JSON artifact (7 days). Only new request files accepted. No schedule.
+- Runs 47852593685 and 47852600419 completed successfully; 28 offline checks each, separate artifact uploads succeeded. Four live calls: three nonempty responses, one HTTP 429 from supplier.fr (HOLD; no retry). Ambiguous caravan query returned unrelated Wikidata entities; Open Library included Chrysler Caravan instead of travel trailer manuals. These are relevance warnings, not successful semantic matches.
+- No confidential inputs or secrets. No authenticated providers. No production deployment. Historical successful route count remains 18/20, not a guarantee of current availability.
