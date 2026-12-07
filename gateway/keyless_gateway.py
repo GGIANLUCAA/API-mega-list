@@ -1,5 +1,6 @@
 """Public read-only gateway. No tokens, arbitrary URLs, redirects or paid jobs."""
 import json, re, sys, time, socket
+from datetime import datetime, timezone
 from pathlib import Path
 from urllib.request import Request, build_opener, HTTPRedirectHandler
 from urllib.error import HTTPError
@@ -78,6 +79,7 @@ def validate(doc):
 def execute(doc):
     prepared=validate(doc)
     blocked=set()
+    receipts=[]
     for item,(url,extract) in zip(doc["operations"],prepared):
         host=urlsplit(url).hostname
         receipt={"id":doc["id"],"op":item["op"],"host":host,"credential_used":False,"paid_actor_executed":False}
@@ -88,7 +90,7 @@ def execute(doc):
             try:
                 socket.getaddrinfo(host,443)
                 receipt["dns"]="OK"
-                req=Request(url,headers={"User-Agent":"KeylessGateway/1.4 (https://github.com/GGIANLUCAA/API-mega-list)","Accept":"application/json"})
+                req=Request(url,headers={"User-Agent":"KeylessGateway/1.5 (https://github.com/GGIANLUCAA/API-mega-list)","Accept":"application/json"})
                 with build_opener(NoRedirect()).open(req,timeout=10) as r:
                     receipt["http"]=r.status
                     raw=r.read(524289)
@@ -104,8 +106,25 @@ def execute(doc):
             except Exception as e:
                 receipt.update(status="UNVERIFIED",error=type(e).__name__)
         receipt["ms"]=round((time.monotonic()-start)*1000)
+        receipt["checked_at"]=datetime.now(timezone.utc).isoformat()
+        receipts.append(receipt)
         print("GATEWAY_RECEIPT "+json.dumps(receipt,ensure_ascii=True),flush=True)
         time.sleep(2)
+    return receipts
+
+def read_request(path):
+    if path.stat().st_size>4096: raise ValueError("request cap")
+    doc=json.loads(path.read_text(encoding="utf-8"))
+    validate(doc)
+    if path.parent==Path("gateway/requests") and path.name!=doc["id"]+".json":
+        raise ValueError("request id must match filename")
+    return doc
+
+def run_request(path):
+    doc=read_request(path)
+    receipts=execute(doc)
+    report={"schema":1,"id":doc["id"],"request":doc,"receipts":receipts,"credential_used":False,"paid_actor_executed":False}
+    Path("gateway-result.json").write_text(json.dumps(report,ensure_ascii=True,indent=2)+"\n",encoding="utf-8")
 
 def self_test():
     good={"version":1,"id":"test","operations":[{"op":"supplier.fr","arg":"revetement sol"}]}
@@ -127,12 +146,29 @@ def self_test():
         assert operation({"op":op,"arg":arg})[0].startswith("https://")
     for op,arg in (("vehicle.recalls.us","Dodge,Journey,2018"),("data.fr","caravanes"),("economy.worldbank","ITA"),("software.github.search","price comparison")):
         assert operation({"op":op,"arg":arg})[0].startswith("https://")
-    print("GATEWAY_OFFLINE_TEST_OK: 25 checks")
+    from tempfile import TemporaryDirectory
+    from unittest.mock import patch
+    with TemporaryDirectory() as tmp:
+        path=Path(tmp)/"test.json"
+        path.write_text(json.dumps(good))
+        assert read_request(path)==good
+        path.write_text("x"*4097)
+        try: read_request(path)
+        except ValueError: pass
+        else: raise AssertionError("oversized request accepted")
+    with patch.object(Path,"stat",return_value=type("S",(),{"st_size":100})()), patch.object(Path,"read_text",return_value=json.dumps(good)):
+        try: read_request(Path("gateway/requests/mismatch.json"))
+        except ValueError: pass
+        else: raise AssertionError("mismatched id accepted")
+    print("GATEWAY_OFFLINE_TEST_OK: 28 checks")
 
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]: self_test()
     elif sys.argv[1:]==["--run"]:
-        path=Path("gateway/request.json")
-        if path.stat().st_size>4096: raise ValueError("request cap")
-        execute(json.loads(path.read_text(encoding="utf-8")))
-    else: raise SystemExit("use --self-test or --run")
+        run_request(Path("gateway/request.json"))
+    elif len(sys.argv)==3 and sys.argv[1]=="--run-request":
+        path=Path(sys.argv[2])
+        if path.parent!=Path("gateway/requests") or not re.fullmatch(r"[a-z0-9-]{1,64}\.json",path.name) or path.is_symlink():
+            raise ValueError("invalid request path")
+        run_request(path)
+    else: raise SystemExit("use --self-test, --run or --run-request PATH")
