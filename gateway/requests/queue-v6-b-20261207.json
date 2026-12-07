@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "queue-v6-b-20261207",
+  "operations": [
+    {
+      "op": "books.openlibrary",
+      "arg": "caravan repair"
+    },
+    {
+      "op": "supplier.fr",
+      "arg": "revetement sol"
+    }
+  ]
+}
