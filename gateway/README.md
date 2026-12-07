@@ -34,11 +34,17 @@ Example:
 | art.artic | Monet | Museum metadata, public domain filter; review image rights |
 | research.crossref | linoleum flooring | DOI and publication metadata |
 | companies.gleif | Ferrari | LEI entities only; not exhaustive business registry |
-
 | art.cleveland | Monet | Cleveland museum open-access metadata |
 | images.commons | linoleum flooring | Commons file metadata and reported licenses |
 | research.europepmc | vinyl flooring | Scientific literature metadata |
 | software.npm | json schema | JavaScript package discovery |
+
+| vehicle.recalls.us | Dodge,Journey,2018 | US safety recalls by make/model/year, not VIN-specific |
+| data.fr | caravanes | French public dataset discovery |
+| economy.worldbank | ITA | GDP indicator in current USD with year |
+| software.github.search | price comparison | Public repository discovery |
+
+V4 acceptance: 15 of 16 operations returned data; Europe PMC timed out. V5 adds four operations, tested separately at request commit 188d719b01ad6ccce0c41cfa496796e2d8d999ea.
 
 Verified first 12 routes in runs 47716399088, 47716651173, 47717100792, 47718669097. Four further routes added; test run 47745452166. Check actual run receipts for individual operation status.
 
