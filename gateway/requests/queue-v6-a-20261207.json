@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "id": "queue-v6-a-20261207",
+  "operations": [
+    {
+      "op": "currency.ecb",
+      "arg": "CHF"
+    },
+    {
+      "op": "knowledge.wikidata",
+      "arg": "caravan"
+    }
+  ]
+}
