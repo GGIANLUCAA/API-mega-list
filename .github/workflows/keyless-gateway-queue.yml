@@ -1,0 +1,49 @@
+name: Keyless Gateway isolated request
+on:
+  push:
+    branches: [research/keyless-gateway-20261207]
+    paths: ['gateway/requests/*.json']
+permissions:
+  contents: read
+jobs:
+  public-query:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    if: github.run_attempt == 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Validate added request
+        id: request
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+        run: |
+          python - <<'PY'
+          import os, re, subprocess
+          from pathlib import Path
+          raw=subprocess.check_output(["git","diff","--name-status","--no-renames",os.environ["BEFORE"],os.environ["AFTER"],"--","gateway/requests/"],text=True)
+          rows=raw.splitlines()
+          if len(rows)!=1: raise SystemExit("exactly one new request per push")
+          fields=rows[0].split("\t")
+          if len(fields)!=2 or fields[0]!="A" or not re.fullmatch(r"gateway/requests/[a-z0-9-]{1,64}\.json",fields[1]):
+              raise SystemExit("only new request files allowed")
+          p=Path(fields[1])
+          if p.is_symlink() or not p.is_file(): raise SystemExit("invalid request file")
+          with open(os.environ["GITHUB_OUTPUT"],"a") as out:
+              print("path="+str(p),file=out)
+              print("id="+p.stem,file=out)
+          PY
+      - run: python gateway/keyless_gateway.py --self-test
+      - name: Execute isolated request
+        env:
+          REQUEST_PATH: ${{ steps.request.outputs.path }}
+        run: python gateway/keyless_gateway.py --run-request "$REQUEST_PATH"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: gateway-result-${{ steps.request.outputs.id }}
+          path: gateway-result.json
+          retention-days: 7
+          if-no-files-found: error
