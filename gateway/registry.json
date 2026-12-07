@@ -1,0 +1,197 @@
+{
+  "schema": 1,
+  "scope": "public nonconfidential read-only requests",
+  "updated": "2026-12-07",
+  "policy": {
+    "max_operations_per_request": 4,
+    "api_credentials": false,
+    "paid_actors": false,
+    "arbitrary_urls": false,
+    "auto_retry": false,
+    "commercial_rights": "review separately",
+    "status_scope": "historical test, not guarantee of uptime",
+    "public_logs": true
+  },
+  "operations": [
+    {
+      "op": "currency.ecb",
+      "category": "currency",
+      "provider": "Frankfurter",
+      "evidence_run": 47716651173,
+      "status": "DATA_OK",
+      "limitation": "exchange rates; dated",
+      "credit_cost": 0
+    },
+    {
+      "op": "supplier.fr",
+      "category": "business",
+      "provider": "Recherche Entreprises",
+      "evidence_run": 47716399088,
+      "status": "DATA_OK",
+      "limitation": "French companies; not product stock",
+      "credit_cost": 0
+    },
+    {
+      "op": "catalog.apify",
+      "category": "discovery",
+      "provider": "Apify Store",
+      "evidence_run": 47716651173,
+      "status": "DATA_OK",
+      "limitation": "metadata only; never execute actors",
+      "credit_cost": 0
+    },
+    {
+      "op": "github.public",
+      "category": "software",
+      "provider": "GitHub",
+      "evidence_run": 47716651173,
+      "status": "DATA_OK",
+      "limitation": "public repository metadata",
+      "credit_cost": 0
+    },
+    {
+      "op": "product.food",
+      "category": "products",
+      "provider": "Open Food Facts",
+      "evidence_run": 47717100792,
+      "status": "DATA_OK",
+      "limitation": "food barcode metadata",
+      "credit_cost": 0
+    },
+    {
+      "op": "prices.open",
+      "category": "prices",
+      "provider": "Open Prices",
+      "evidence_run": 47717100792,
+      "status": "DATA_OK",
+      "limitation": "historical observations; check date",
+      "credit_cost": 0
+    },
+    {
+      "op": "knowledge.wikidata",
+      "category": "knowledge",
+      "provider": "Wikidata",
+      "evidence_run": 47717100792,
+      "status": "DATA_OK",
+      "limitation": "entity identification; ambiguous results possible",
+      "credit_cost": 0
+    },
+    {
+      "op": "vehicle.models",
+      "category": "automotive",
+      "provider": "NHTSA vPIC",
+      "evidence_run": 47717100792,
+      "status": "DATA_OK",
+      "limitation": "US market model catalog",
+      "credit_cost": 0
+    },
+    {
+      "op": "books.openlibrary",
+      "category": "books",
+      "provider": "Open Library",
+      "evidence_run": 47718669097,
+      "status": "DATA_OK",
+      "limitation": "bibliographic metadata",
+      "credit_cost": 0
+    },
+    {
+      "op": "art.artic",
+      "category": "art",
+      "provider": "Art Institute Chicago",
+      "evidence_run": 47718669097,
+      "status": "DATA_OK",
+      "limitation": "check rights and query relevance",
+      "credit_cost": 0
+    },
+    {
+      "op": "research.crossref",
+      "category": "research",
+      "provider": "Crossref",
+      "evidence_run": 47718669097,
+      "status": "DATA_OK",
+      "limitation": "bibliographic metadata",
+      "credit_cost": 0
+    },
+    {
+      "op": "companies.gleif",
+      "category": "business",
+      "provider": "GLEIF",
+      "evidence_run": 47718669097,
+      "status": "DATA_OK",
+      "limitation": "LEI entities only",
+      "credit_cost": 0
+    },
+    {
+      "op": "art.cleveland",
+      "category": "art",
+      "provider": "Cleveland Museum",
+      "evidence_run": 47745452166,
+      "status": "DATA_OK",
+      "limitation": "open-access metadata; verify rights",
+      "credit_cost": 0
+    },
+    {
+      "op": "images.commons",
+      "category": "images",
+      "provider": "Wikimedia Commons",
+      "evidence_run": 47745452166,
+      "status": "DATA_OK",
+      "limitation": "license and attribution verification required",
+      "credit_cost": 0
+    },
+    {
+      "op": "research.europepmc",
+      "category": "research",
+      "provider": "Europe PMC",
+      "evidence_run": 47745452166,
+      "status": "UNVERIFIED",
+      "limitation": "timeout; do not retry automatically",
+      "credit_cost": 0
+    },
+    {
+      "op": "software.npm",
+      "category": "software",
+      "provider": "npm Registry",
+      "evidence_run": 47745452166,
+      "status": "DATA_OK",
+      "limitation": "package metadata; not security approval",
+      "credit_cost": 0
+    },
+    {
+      "op": "vehicle.recalls.us",
+      "category": "automotive",
+      "provider": "NHTSA",
+      "evidence_run": 47851330264,
+      "status": "DATA_OK",
+      "limitation": "US model-year recalls, not individual VIN",
+      "credit_cost": 0
+    },
+    {
+      "op": "data.fr",
+      "category": "public-data",
+      "provider": "data.gouv.fr",
+      "evidence_run": 47851330264,
+      "status": "NO_MATCH",
+      "limitation": "HTTP 200; no matching dataset in test",
+      "credit_cost": 0
+    },
+    {
+      "op": "economy.worldbank",
+      "category": "economy",
+      "provider": "World Bank",
+      "evidence_run": 47851330264,
+      "status": "DATA_OK",
+      "limitation": "GDP historical indicator",
+      "credit_cost": 0
+    },
+    {
+      "op": "software.github.search",
+      "category": "software",
+      "provider": "GitHub",
+      "evidence_run": 47851330264,
+      "status": "DATA_OK",
+      "limitation": "search relevance must be reviewed",
+      "credit_cost": 0
+    }
+  ]
+}
