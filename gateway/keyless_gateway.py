@@ -45,6 +45,14 @@ def operation(item):
         return "https://api.crossref.org/works?"+urlencode({"query.bibliographic":query(arg),"rows":3,"select":"DOI,title,published"}), lambda d: {"total":d["message"]["total-results"],"matches":d["message"]["items"]}
     if op=="companies.gleif":
         return "https://api.gleif.org/api/v1/lei-records?"+urlencode({"filter[entity.legalName]":query(arg),"page[size]":3}), lambda d: {"total":d["meta"]["pagination"]["total"],"matches":[{"lei":x["id"],"name":x["attributes"]["entity"]["legalName"]["name"],"jurisdiction":x["attributes"]["entity"].get("jurisdiction"),"status":x["attributes"]["registration"]["status"]} for x in d["data"]]}
+    if op=="art.cleveland":
+        return "https://openaccess-api.clevelandart.org/api/artworks/?"+urlencode({"q":query(arg),"cc0":1,"has_image":1,"limit":3}), lambda d: {"matches":[{k:x.get(k) for k in ("id","title","creation_date","url","share_license_status")} for x in d["data"]],"image_rights_review_required":True}
+    if op=="images.commons":
+        return "https://commons.wikimedia.org/w/api.php?"+urlencode({"action":"query","generator":"search","gsrsearch":query(arg),"gsrnamespace":6,"gsrlimit":3,"prop":"imageinfo","iiprop":"url|extmetadata","iiextmetadatafilter":"LicenseShortName|LicenseUrl|Artist","format":"json","formatversion":2}), lambda d: {"matches":[{"title":x.get("title"),"url":i.get("descriptionurl"),"image_url":i.get("url"),"license":i.get("extmetadata",{}).get("LicenseShortName",{}).get("value"),"license_url":i.get("extmetadata",{}).get("LicenseUrl",{}).get("value")} for x in d.get("query",{}).get("pages",[]) for i in x.get("imageinfo",[])],"image_rights_review_required":True}
+    if op=="research.europepmc":
+        return "https://www.ebi.ac.uk/europepmc/webservices/rest/search?"+urlencode({"query":query(arg),"format":"json","pageSize":3,"resultType":"lite"}), lambda d: {"total":d["hitCount"],"matches":[{k:x.get(k) for k in ("title","doi","pmid","pubYear","isOpenAccess")} for x in d["resultList"]["result"]]}
+    if op=="software.npm":
+        return "https://registry.npmjs.org/-/v1/search?"+urlencode({"text":query(arg),"size":3}), lambda d: {"total":d["total"],"matches":[{k:x["package"].get(k) for k in ("name","version","description","links")} for x in d["objects"]]}
     raise ValueError("operation not approved")
 
 def validate(doc):
@@ -69,7 +77,7 @@ def execute(doc):
             try:
                 socket.getaddrinfo(host,443)
                 receipt["dns"]="OK"
-                req=Request(url,headers={"User-Agent":"KeylessGateway/1.2 (https://github.com/GGIANLUCAA/API-mega-list)","Accept":"application/json"})
+                req=Request(url,headers={"User-Agent":"KeylessGateway/1.3 (https://github.com/GGIANLUCAA/API-mega-list)","Accept":"application/json"})
                 with build_opener(NoRedirect()).open(req,timeout=10) as r:
                     receipt["http"]=r.status
                     raw=r.read(524289)
@@ -104,7 +112,9 @@ def self_test():
         assert operation({"op":op,"arg":arg})[0].startswith("https://")
     for op,arg in (("books.openlibrary","Italian design"),("art.artic","Monet"),("research.crossref","linoleum"),("companies.gleif","Ferrari")):
         assert operation({"op":op,"arg":arg})[0].startswith("https://")
-    print("GATEWAY_OFFLINE_TEST_OK: 17 checks")
+    for op,arg in (("art.cleveland","Monet"),("images.commons","linoleum"),("research.europepmc","vinyl flooring"),("software.npm","json schema")):
+        assert operation({"op":op,"arg":arg})[0].startswith("https://")
+    print("GATEWAY_OFFLINE_TEST_OK: 21 checks")
 
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]: self_test()
