@@ -44,8 +44,11 @@ Example:
 | economy.worldbank | ITA | GDP indicator in current USD with year |
 | software.github.search | price comparison | Public repository discovery |
 
-V4 acceptance: 15 of 16 operations returned data; Europe PMC timed out. V5 adds four operations, tested separately at request commit 188d719b01ad6ccce0c41cfa496796e2d8d999ea.
+V4 acceptance: 15 of 16 operations returned data; Europe PMC timed out. V5 acceptance: run 47851330264, 25 offline checks passed; NHTSA recalls, World Bank and GitHub repository search returned data, data.fr returned NO_MATCH (HTTP 200). Cumulative: 20 operation routes, 18 demonstrated nonempty data responses, 1 NO_MATCH-only route, 1 timeout route. Counts refer to routes, not necessarily distinct providers.
 
 Verified first 12 routes in runs 47716399088, 47716651173, 47717100792, 47718669097. Four further routes added; test run 47745452166. Check actual run receipts for individual operation status.
 
 No paid services or API credits. Standard public GitHub-hosted runner subject to provider usage policies and limits. A successful response does not imply completeness, accuracy, commercial-use clearance, or real-time availability. This is a fixed allowlist gateway, not a general HTTP proxy. Private/authenticated gateway is separate future work.
+
+## Routing guidance
+Use ordinary web search first where it answers the question adequately; add the gateway when structured public data provides extra value. Choose a specific operation and safe nonconfidential query. No actual general shopping-price engine yet: public Apify metadata only, food prices are historical observations, provider and currency results require separate verification. No authenticated calls. The current request file is shared; avoid concurrent updates until per-request queue isolation is implemented. Keep validation receipts and dates, do not interpret an empty response as provider failure or an old price as current. Next: structured registry, distinct immutable request files, bounded routing and result freshness, then commercial catalog pilot after access review.
