@@ -20,7 +20,12 @@
       "evidence_run": 47716651173,
       "status": "DATA_OK",
       "limitation": "exchange rates; dated",
-      "credit_cost": 0
+      "credit_cost": 0,
+      "latest_observation": {
+        "run": 47852593685,
+        "status": "DATA_OK",
+        "checked_at": "2026-12-07T15:19:30.655728+00:00"
+      }
     },
     {
       "op": "supplier.fr",
@@ -29,7 +34,14 @@
       "evidence_run": 47716399088,
       "status": "DATA_OK",
       "limitation": "French companies; not product stock",
-      "credit_cost": 0
+      "credit_cost": 0,
+      "latest_observation": {
+        "run": 47852600419,
+        "status": "HTTP_ERROR",
+        "http": 429,
+        "checked_at": "2026-12-07T15:19:26.593063+00:00",
+        "routing": "HOLD; no automatic retry"
+      }
     },
     {
       "op": "catalog.apify",
@@ -74,7 +86,12 @@
       "evidence_run": 47717100792,
       "status": "DATA_OK",
       "limitation": "entity identification; ambiguous results possible",
-      "credit_cost": 0
+      "credit_cost": 0,
+      "latest_observation": {
+        "run": 47852593685,
+        "status": "DATA_OK",
+        "relevance": "LOW for ambiguous caravan query"
+      }
     },
     {
       "op": "vehicle.models",
@@ -92,7 +109,12 @@
       "evidence_run": 47718669097,
       "status": "DATA_OK",
       "limitation": "bibliographic metadata",
-      "credit_cost": 0
+      "credit_cost": 0,
+      "latest_observation": {
+        "run": 47852600419,
+        "status": "DATA_OK",
+        "relevance": "ambiguous caravan versus Chrysler Caravan"
+      }
     },
     {
       "op": "art.artic",
