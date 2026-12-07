@@ -53,6 +53,17 @@ def operation(item):
         return "https://www.ebi.ac.uk/europepmc/webservices/rest/search?"+urlencode({"query":query(arg),"format":"json","pageSize":3,"resultType":"lite"}), lambda d: {"total":d["hitCount"],"matches":[{k:x.get(k) for k in ("title","doi","pmid","pubYear","isOpenAccess")} for x in d["resultList"]["result"]]}
     if op=="software.npm":
         return "https://registry.npmjs.org/-/v1/search?"+urlencode({"text":query(arg),"size":3}), lambda d: {"total":d["total"],"matches":[{k:x["package"].get(k) for k in ("name","version","description","links")} for x in d["objects"]]}
+    if op=="vehicle.recalls.us":
+        if not isinstance(arg,str) or not re.fullmatch(r"[A-Za-z0-9 -]{1,30},[A-Za-z0-9 -]{1,40},(19|20)[0-9]{2}",arg): raise ValueError("make,model,year required")
+        make,model,year=arg.split(",")
+        return "https://api.nhtsa.gov/recalls/recallsByVehicle?"+urlencode({"make":make,"model":model,"modelYear":year}), lambda d: {"count":d["Count"],"matches":[{"campaign":x.get("NHTSACampaignNumber"),"component":x.get("Component"),"reported":x.get("ReportReceivedDate"),"summary":str(x.get("Summary",""))[:300]} for x in d["results"][:3]],"scope":"US recalls by model year; not VIN-specific"}
+    if op=="data.fr":
+        return "https://www.data.gouv.fr/api/1/datasets/?"+urlencode({"q":query(arg),"page_size":3}), lambda d: {"total":d["total"],"matches":[{"title":x.get("title"),"url":x.get("page"),"last_modified":x.get("last_modified"),"license":x.get("license")} for x in d["data"]]}
+    if op=="economy.worldbank":
+        if not isinstance(arg,str) or not re.fullmatch(r"[A-Z]{3}",arg): raise ValueError("country ISO3 required")
+        return "https://api.worldbank.org/v2/country/"+arg+"/indicator/NY.GDP.MKTP.CD?format=json&mrv=3", lambda d: {"matches":[{"country":x["country"]["value"],"year":x["date"],"gdp_usd":x["value"]} for x in d[1] if x["value"] is not None],"indicator":"GDP current US dollars"}
+    if op=="software.github.search":
+        return "https://api.github.com/search/repositories?"+urlencode({"q":query(arg),"sort":"stars","per_page":3}), lambda d: {"total":d["total_count"],"matches":[{k:x.get(k) for k in ("full_name","html_url","stargazers_count","description","updated_at")} for x in d["items"]]}
     raise ValueError("operation not approved")
 
 def validate(doc):
@@ -77,7 +88,7 @@ def execute(doc):
             try:
                 socket.getaddrinfo(host,443)
                 receipt["dns"]="OK"
-                req=Request(url,headers={"User-Agent":"KeylessGateway/1.3 (https://github.com/GGIANLUCAA/API-mega-list)","Accept":"application/json"})
+                req=Request(url,headers={"User-Agent":"KeylessGateway/1.4 (https://github.com/GGIANLUCAA/API-mega-list)","Accept":"application/json"})
                 with build_opener(NoRedirect()).open(req,timeout=10) as r:
                     receipt["http"]=r.status
                     raw=r.read(524289)
@@ -114,7 +125,9 @@ def self_test():
         assert operation({"op":op,"arg":arg})[0].startswith("https://")
     for op,arg in (("art.cleveland","Monet"),("images.commons","linoleum"),("research.europepmc","vinyl flooring"),("software.npm","json schema")):
         assert operation({"op":op,"arg":arg})[0].startswith("https://")
-    print("GATEWAY_OFFLINE_TEST_OK: 21 checks")
+    for op,arg in (("vehicle.recalls.us","Dodge,Journey,2018"),("data.fr","caravanes"),("economy.worldbank","ITA"),("software.github.search","price comparison")):
+        assert operation({"op":op,"arg":arg})[0].startswith("https://")
+    print("GATEWAY_OFFLINE_TEST_OK: 25 checks")
 
 if __name__=="__main__":
     if sys.argv[1:]==["--self-test"]: self_test()
