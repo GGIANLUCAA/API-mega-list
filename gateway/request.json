@@ -1,22 +1,22 @@
 {
   "version": 1,
-  "id": "keyless-expansion-004",
+  "id": "keyless-expansion-005",
   "operations": [
     {
-      "op": "art.cleveland",
-      "arg": "Monet"
+      "op": "vehicle.recalls.us",
+      "arg": "Dodge,Journey,2018"
     },
     {
-      "op": "images.commons",
-      "arg": "linoleum flooring"
+      "op": "data.fr",
+      "arg": "caravanes"
     },
     {
-      "op": "research.europepmc",
-      "arg": "vinyl flooring"
+      "op": "economy.worldbank",
+      "arg": "ITA"
     },
     {
-      "op": "software.npm",
-      "arg": "json schema"
+      "op": "software.github.search",
+      "arg": "price comparison"
     }
   ]
 }
