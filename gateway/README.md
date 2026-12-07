@@ -35,6 +35,11 @@ Example:
 | research.crossref | linoleum flooring | DOI and publication metadata |
 | companies.gleif | Ferrari | LEI entities only; not exhaustive business registry |
 
-Verified first 8 routes in runs 47716399088, 47716651173, 47717100792. New 4 routes added for the next acceptance test; see actual run receipts rather than assuming success.
+| art.cleveland | Monet | Cleveland museum open-access metadata |
+| images.commons | linoleum flooring | Commons file metadata and reported licenses |
+| research.europepmc | vinyl flooring | Scientific literature metadata |
+| software.npm | json schema | JavaScript package discovery |
+
+Verified first 12 routes in runs 47716399088, 47716651173, 47717100792, 47718669097. Four further routes added; test run 47745452166. Check actual run receipts for individual operation status.
 
 No paid services or API credits. Standard public GitHub-hosted runner subject to provider usage policies and limits. A successful response does not imply completeness, accuracy, commercial-use clearance, or real-time availability. This is a fixed allowlist gateway, not a general HTTP proxy. Private/authenticated gateway is separate future work.
